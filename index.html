@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日常チェックリスト</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f8f9fa;
+      color: #333;
+    }
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ddd;
+      padding: 8px 4px;
+    }
+    li.checked {
+      background: #d4edda; /* 緑系背景色 */
+    }
+    .item-left {
+      flex: 1;
+    }
+    label {
+      display: block;
+      font-size: 1em;
+    }
+    .date {
+      font-size: 0.8em;
+      color: #666;
+    }
+    button {
+      border: none;
+      padding: 10px;
+      font-size: 1em;
+      border-radius: 6px;
+      background: #0d6efd;
+      color: white;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #0b5ed7;
+    }
+    .delete {
+      background: none;
+      color: #999;
+      font-size: 1.2em;
+      padding: 0 6px;
+      width: auto;
+    }
+    .delete:hover {
+      color: red;
+      background: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      font-size: 1em;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>日常チェックリスト</h1>
+    <ul id="checklist"></ul>
+
+    <input type="text" id="newItem" placeholder="新しい項目を追加">
+    <button onclick="addItem()">追加</button>
+    <button onclick="clearAllChecks()">全チェックオフ</button>
+  </div>
+
+  <script>
+    const checklistEl = document.getElementById('checklist');
+    const newItemEl = document.getElementById('newItem');
+
+    let checklist = JSON.parse(localStorage.getItem('checklist')) || [
+      { text: "鍵は施錠したか", checked: false, date: "" },
+      { text: "窓は施錠したか", checked: false, date: "" },
+      { text: "部屋の電気を消したか", checked: false, date: "" },
+      { text: "ガスは消したか", checked: false, date: "" }
+    ];
+
+    function saveChecklist() {
+      localStorage.setItem('checklist', JSON.stringify(checklist));
+    }
+
+    function renderChecklist() {
+      checklistEl.innerHTML = '';
+      checklist.forEach((item, index) => {
+        const li = document.createElement('li');
+        if (item.checked) li.classList.add('checked');
+
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'item-left';
+
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = item.checked;
+        checkbox.onchange = () => toggleCheck(index);
+
+        label.prepend(checkbox, " ", item.text);
+        leftDiv.appendChild(label);
+
+        if (item.date) {
+          const dateSpan = document.createElement('div');
+          dateSpan.className = 'date';
+          dateSpan.textContent = item.date;
+          leftDiv.appendChild(dateSpan);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = '✖️';
+        deleteBtn.className = 'delete';
+        deleteBtn.onclick = () => deleteItem(index);
+
+        li.appendChild(leftDiv);
+        li.appendChild(deleteBtn);
+        checklistEl.appendChild(li);
+      });
+    }
+
+    function toggleCheck(index) {
+      checklist[index].checked = !checklist[index].checked;
+      checklist[index].date = checklist[index].checked
+        ? new Date().toLocaleString()
+        : '';
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function addItem() {
+      const text = newItemEl.value.trim();
+      if (text) {
+        checklist.push({ text, checked: false, date: "" });
+        newItemEl.value = '';
+        saveChecklist();
+        renderChecklist();
+      }
+    }
+
+    function deleteItem(index) {
+      checklist.splice(index, 1);
+      saveChecklist();
+      renderChecklist();
+    }
+
+    function clearAllChecks() {
+      checklist.forEach(item => { item.checked = false; item.date = ''; });
+      saveChecklist();
+      renderChecklist();
+    }
+
+    renderChecklist();
+  </script>
+</body>
+</html>
